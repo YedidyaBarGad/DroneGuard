@@ -1,0 +1,22 @@
+title: Drone Does Not Fly as Its Commands Say
+id: 88aaf416-af4e-4235-9d7c-6afa00837da2
+status: experimental
+description: The commands look right, but the drone is more than 5 m off its approved route or outside its allowed area. Its settings may have been changed.
+references:
+    - https://attack.mitre.org/techniques/T0836/
+date: 2026-12-27
+tags:
+    - attack.t0836
+logsource:
+    product: droneguard
+    service: guard
+detection:
+    selection:
+        event.provider:
+            - flight
+            - fence
+    condition: selection
+falsepositives:
+    - Strong or gusty wind. None of 1,000 normal simulated flights raised this alarm, but 3 to 9 in 100 did in 1.6 times stronger wind
+    - A motor or sensor fault
+level: medium

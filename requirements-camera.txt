@@ -1,0 +1,6 @@
+# only for the camera check and for rebuilding the dashboard
+-r requirements.txt
+opencv-python-headless==5.1.0.95
+scipy==1.18.1
+torch==2.16.0
+transformers==5.27.1

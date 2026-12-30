@@ -1,0 +1,22 @@
+title: Old Drone Command Sent Again
+id: dc91481b-23ae-407a-81cb-270445e36845
+status: experimental
+description: A command with a valid signature arrived too late or for the second time. Someone may have recorded it. The gate refused it, so the drone is not affected.
+references:
+    - https://attack.mitre.org/techniques/T1692/001/
+date: 2026-12-27
+tags:
+    - attack.t1692.001
+logsource:
+    product: droneguard
+    service: guard
+detection:
+    selection:
+        event.provider: gate
+        message:
+            - 'command refused: replayed'
+            - 'command refused: not fresh'
+    condition: selection
+falsepositives:
+    - The clock of the control station is wrong
+level: medium

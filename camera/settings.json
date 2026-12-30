@@ -1,0 +1,16 @@
+{
+ "Edges": {
+  "beta": 5,
+  "sigma": 5.0,
+  "leak": 1e-06,
+  "photos": 1,
+  "limit": 1.01
+ },
+ "AI": {
+  "beta": 10,
+  "sigma": 5.0,
+  "leak": 1e-06,
+  "photos": 2,
+  "limit": 0.61
+ }
+}

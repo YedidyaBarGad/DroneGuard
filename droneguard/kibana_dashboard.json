@@ -1,0 +1,62 @@
+{
+  "title": "DroneGuard alerts (simulated flights)",
+  "description": "All flights are simulated. Times are those of the log lines, not the moment Elastic found them. An alert that links two events is counted once, at its second event. Create it with POST /api/dashboards (Kibana 9.5).",
+  "time_range": { "mode": "absolute", "from": "2026-11-01T00:00:00.000Z", "to": "2026-12-01T00:00:00.000Z" },
+  "panels": [
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 0, "w": 48, "h": 14 },
+      "config": {
+        "type": "xy",
+        "query": { "expression": "_exists_:event.provider AND NOT kibana.alert.group.index:0", "language": "lucene" },
+        "title": "Alerts per day, by rule (simulated flights)",
+        "legend": { "placement": "outside", "position": "bottom", "visibility": "visible", "layout": { "type": "list" } },
+        "axis": { "x": { "title": { "text": "Day of the flight" } } },
+        "layers": [
+          {
+            "type": "bar_stacked",
+            "data_source": { "type": "data_view_spec", "index_pattern": ".alerts-security.alerts-default", "time_field": "kibana.alert.original_time" },
+            "x": { "operation": "date_histogram", "field": "kibana.alert.original_time", "suggested_interval": "1d", "label": "Day of the flight" },
+            "y": [{ "operation": "count", "label": "Alerts" }],
+            "breakdown_by": { "operation": "terms", "fields": ["kibana.alert.rule.name"], "limit": 10, "label": "Rule" }
+          }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 0, "y": 14, "w": 24, "h": 14 },
+      "config": {
+        "type": "xy",
+        "query": { "expression": "_exists_:event.provider AND NOT kibana.alert.group.index:0", "language": "lucene" },
+        "title": "Alerts per drone (simulated flights)",
+        "legend": { "placement": "outside", "position": "right", "visibility": "hidden" },
+        "layers": [
+          {
+            "type": "bar_horizontal",
+            "data_source": { "type": "data_view_spec", "index_pattern": ".alerts-security.alerts-default", "time_field": "kibana.alert.original_time" },
+            "x": { "operation": "terms", "fields": ["device.id"], "limit": 20, "label": "Drone" },
+            "y": [{ "operation": "count", "label": "Alerts" }]
+          }
+        ]
+      }
+    },
+    {
+      "type": "vis",
+      "grid": { "x": 24, "y": 14, "w": 24, "h": 14 },
+      "config": {
+        "type": "xy",
+        "title": "Flights with an alarm, by the check that raised it (simulated flights)",
+        "legend": { "placement": "outside", "position": "right", "visibility": "hidden" },
+        "layers": [
+          {
+            "type": "bar_horizontal",
+            "data_source": { "type": "data_view_spec", "index_pattern": "droneguard-alarms", "time_field": "@timestamp" },
+            "x": { "operation": "terms", "fields": ["event.provider"], "limit": 10, "excludes": { "values": ["guard", "commander"] }, "label": "Check" },
+            "y": [{ "operation": "unique_count", "field": "flight", "label": "Flights" }]
+          }
+        ]
+      }
+    }
+  ]
+}

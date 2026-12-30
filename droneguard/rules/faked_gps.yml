@@ -1,0 +1,15 @@
+title: Drone GPS Position Does Not Match the Ground Below
+id: fb465e2d-cae3-470d-b62e-ca774818084a
+status: experimental
+description: The camera sees ground that fits another place on the map than the one GPS reports. GPS is being faked or has failed.
+date: 2026-12-27
+logsource:
+    product: droneguard
+    service: guard
+detection:
+    selection:
+        event.provider: camera
+    condition: selection
+falsepositives:
+    - A GPS fault without an attacker looks the same
+level: high

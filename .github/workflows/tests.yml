@@ -1,0 +1,19 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: droneguard
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: pip install -r ../requirements-px4.txt      # the flights with real PX4 are not repeated here, only its guard's tests
+      - run: python -m unittest -v
+      # flies 225 simulated missions; stops if the gate refuses a real command or lets a forged or replayed one change the flight
+      - run: python gate.py

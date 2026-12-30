@@ -1,0 +1,283 @@
+{
+ "tried": 167,
+ "used": [
+  {
+   "code": 2556,
+   "name": "2556 - Scheuren",
+   "east": 2591743.75,
+   "north": 1220050.875
+  },
+  {
+   "code": 1694,
+   "name": "1694 - Orsonnens",
+   "east": 2565870.25,
+   "north": 1173695.25
+  },
+  {
+   "code": 4223,
+   "name": "4223 - Blauen",
+   "east": 2606295.25,
+   "north": 1255731.625
+  },
+  {
+   "code": 6598,
+   "name": "6598 - Tenero",
+   "east": 2708823.0,
+   "north": 1114276.0
+  },
+  {
+   "code": 8468,
+   "name": "8468 - Guntalingen",
+   "east": 2699348.25,
+   "north": 1277070.625
+  },
+  {
+   "code": 6532,
+   "name": "6532 - Castione",
+   "east": 2723727.25,
+   "north": 1121078.75
+  },
+  {
+   "code": 8185,
+   "name": "8185 - Winkel",
+   "east": 2684380.25,
+   "north": 1259853.5
+  },
+  {
+   "code": 6707,
+   "name": "6707 - Iragna",
+   "east": 2716210.5,
+   "north": 1131767.25
+  },
+  {
+   "code": 4900,
+   "name": "4900 - Langenthal",
+   "east": 2627003.25,
+   "north": 1229686.25
+  },
+  {
+   "code": 3417,
+   "name": "3417 - Rüegsau",
+   "east": 2618431.25,
+   "north": 1208560.125
+  },
+  {
+   "code": 8428,
+   "name": "8428 - Teufen ZH",
+   "east": 2685443.75,
+   "north": 1267384.875
+  },
+  {
+   "code": 1796,
+   "name": "1796 - Courgevaux",
+   "east": 2574629.5,
+   "north": 1194712.625
+  },
+  {
+   "code": 8223,
+   "name": "8223 - Guntmadingen",
+   "east": 2684072.25,
+   "north": 1281673.25
+  },
+  {
+   "code": 9325,
+   "name": "9325 - Roggwil TG",
+   "east": 2746849.75,
+   "north": 1263821.25
+  },
+  {
+   "code": 8833,
+   "name": "8833 - Samstagern",
+   "east": 2693963.75,
+   "north": 1227729.125
+  },
+  {
+   "code": 1036,
+   "name": "1036 - Sullens",
+   "east": 2533225.0,
+   "north": 1160522.25
+  },
+  {
+   "code": 4552,
+   "name": "4552 - Derendingen",
+   "east": 2611500.0,
+   "north": 1226992.75
+  },
+  {
+   "code": 4583,
+   "name": "4583 - Mühledorf SO",
+   "east": 2602647.25,
+   "north": 1220189.625
+  },
+  {
+   "code": 1681,
+   "name": "1681 - Billens",
+   "east": 2558561.75,
+   "north": 1170805.375
+  },
+  {
+   "code": 5113,
+   "name": "5113 - Holderbank AG",
+   "east": 2655318.75,
+   "north": 1253707.375
+  },
+  {
+   "code": 4655,
+   "name": "4655 - Stüsslingen",
+   "east": 2640041.75,
+   "north": 1249425.375
+  },
+  {
+   "code": 5305,
+   "name": "5305 - Unterendingen",
+   "east": 2664461.25,
+   "north": 1266480.25
+  },
+  {
+   "code": 1295,
+   "name": "1295 - Mies",
+   "east": 2502885.5,
+   "north": 1128252.0
+  },
+  {
+   "code": 1015,
+   "name": "1015 - Lausanne",
+   "east": 2533348.0,
+   "north": 1152515.5
+  },
+  {
+   "code": 8598,
+   "name": "8598 - Bottighofen",
+   "east": 2733258.0,
+   "north": 1277994.5
+  },
+  {
+   "code": 1510,
+   "name": "1510 - Syens",
+   "east": 2549555.25,
+   "north": 1166141.5
+  },
+  {
+   "code": 6274,
+   "name": "6274 - Eschenbach LU",
+   "east": 2666195.75,
+   "north": 1219998.875
+  },
+  {
+   "code": 4624,
+   "name": "4624 - Härkingen",
+   "east": 2628975.25,
+   "north": 1239312.0
+  },
+  {
+   "code": 9231,
+   "name": "9231 - Egg (Flawil)",
+   "east": 2734732.75,
+   "north": 1250910.125
+  },
+  {
+   "code": 6402,
+   "name": "6402 - Merlischachen",
+   "east": 2673476.75,
+   "north": 1213730.25
+  },
+  {
+   "code": 1205,
+   "name": "1205 - Genève",
+   "east": 2500022.75,
+   "north": 1116812.125
+  },
+  {
+   "code": 1749,
+   "name": "1749 - Middes",
+   "east": 2562243.0,
+   "north": 1180465.125
+  }
+ ],
+ "skipped": [
+  {
+   "code": 7128,
+   "name": "7128 - Riein",
+   "east": 2738988.25,
+   "north": 1178415.875,
+   "why": "above 800 m"
+  },
+  {
+   "code": 8874,
+   "name": "8874 - Mühlehorn",
+   "east": 2731777.5,
+   "north": 1217666.625,
+   "why": "above 800 m"
+  },
+  {
+   "code": 2542,
+   "name": "2542 - Pieterlen",
+   "east": 2591584.75,
+   "north": 1224969.875,
+   "why": "near an earlier place or the demo place"
+  },
+  {
+   "code": 1856,
+   "name": "1856 - Corbeyrier",
+   "east": 2564686.5,
+   "north": 1136093.625,
+   "why": "above 800 m"
+  },
+  {
+   "code": 3457,
+   "name": "3457 - Wasen im Emmental",
+   "east": 2630515.5,
+   "north": 1208790.375,
+   "why": "above 800 m"
+  },
+  {
+   "code": 3947,
+   "name": "3947 - Ergisch",
+   "east": 2621908.5,
+   "north": 1124241.125,
+   "why": "above 800 m"
+  },
+  {
+   "code": 3778,
+   "name": "3778 - Schönried",
+   "east": 2586428.25,
+   "north": 1152299.875,
+   "why": "above 800 m"
+  },
+  {
+   "code": 7472,
+   "name": "7472 - Surava",
+   "east": 2766731.5,
+   "north": 1169766.0,
+   "why": "above 800 m"
+  },
+  {
+   "code": 7325,
+   "name": "7325 - Schwendi im Weisstannental",
+   "east": 2746513.25,
+   "north": 1206553.375,
+   "why": "above 800 m"
+  },
+  {
+   "code": 4116,
+   "name": "4116 - Metzerlen",
+   "east": 2602063.25,
+   "north": 1257134.375,
+   "why": "near an earlier place or the demo place"
+  },
+  {
+   "code": 7411,
+   "name": "7411 - Sils im Domleschg",
+   "east": 2755504.25,
+   "north": 1173048.0,
+   "why": "above 800 m"
+  },
+  {
+   "code": 1326,
+   "name": "1326 - Juriens",
+   "east": 2523772.5,
+   "north": 1170245.375,
+   "why": "above 800 m"
+  }
+ ]
+}

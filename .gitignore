@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+
+# photos, maps and AI models: large, and not all may be shared. Only the raw scores of the camera tests are published
+/data/*
+!/data/camera/
+/data/camera/*
+!/data/camera/README.md
+!/data/camera/test/
+/data/camera/test/*
+!/data/camera/test/guard.npz
+!/data/camera/test/*.json
+/data/camera/test/*_0.json
+!/data/camera/real/
+/data/camera/real/*
+!/data/camera/real/HK*.json
+
+# kept on this computer only: notes, and experiments that are summed up in README.md
+/private/
+/edr/
+/landing/
+/reallog/
+
+# the camera check uses only these parts of the first photo test
+/visloc/*
+!/visloc/edges.py
+!/visloc/search.py
+!/visloc/PROTOCOL.md
+!/visloc/results.md
+
+# notebooks for Kaggle, such as the one from droneguard/make_elastic_notebook.py
+*.ipynb

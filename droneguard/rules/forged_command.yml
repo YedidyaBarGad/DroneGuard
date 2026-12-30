@@ -1,0 +1,20 @@
+title: Drone Command Without a Valid Signature
+id: 71029109-a8be-4226-a513-54a81183d683
+status: experimental
+description: Someone without the drone's key is sending it commands. The gate refused them, so the drone is not affected yet.
+references:
+    - https://attack.mitre.org/techniques/T1692/001/
+date: 2026-12-27
+tags:
+    - attack.t1692.001
+logsource:
+    product: droneguard
+    service: guard
+detection:
+    selection:
+        event.provider: gate
+        message: 'command refused: bad signature'
+    condition: selection
+falsepositives:
+    - A control station set up with the wrong key
+level: medium

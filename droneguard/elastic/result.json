@@ -1,0 +1,54 @@
+{
+ "facts": {
+  "notebook version": 2,
+  "python": "3.13.18",
+  "root": true,
+  "processors": 4,
+  "memory free, GB": 31.4,
+  "disk free, GB": 2678,
+  "download, s": 3,
+  "elasticsearch start, s": 57,
+  "kibana start, s": 57,
+  "log lines": 2184,
+  "rule messages": {},
+  "all rules ran, s": 5,
+  "alerts": 57,
+  "building blocks": 6,
+  "same alerts": true,
+  "Alerts per day, by rule (simulated flights)": "right",
+  "Alerts per drone (simulated flights)": "right",
+  "graph page": "accepted",
+  "pictures": [
+   "alerts.png",
+   "graphs.png"
+  ],
+  "pictures, s": 96,
+  "memory free while running, GB": 27.3
+ },
+ "rule: [ours, Elastic]": {
+  "Correctly Signed Drone Command That Should Not Be Sent": [
+   7,
+   7
+  ],
+  "Drone Command Without a Valid Signature": [
+   18,
+   18
+  ],
+  "Drone Does Not Fly as Its Commands Say": [
+   6,
+   6
+  ],
+  "Drone GPS Position Does Not Match the Ground Below": [
+   5,
+   5
+  ],
+  "Drone Link Lost and Then GPS Position Wrong": [
+   3,
+   3
+  ],
+  "Old Drone Command Sent Again": [
+   18,
+   18
+  ]
+ }
+}

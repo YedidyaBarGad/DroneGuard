@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DroneGuard demo (simulated)</title>
+<!-- Template: dashboard.py fills in the data and writes dashboard.html. Open that file, not this one. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --with: #257de0; --without: #f47230; --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --with: #338ced; --without: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px 16px; background: var(--page); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1320px; margin: auto; display: grid; gap: 10px 12px; grid-template-columns: minmax(0, 1fr) 480px; }
+header, .controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 14px; margin: 0 0 6px; }
+p { margin: 0; }
+.sim { border: 2px solid var(--warning); border-radius: 6px; padding: 2px 10px; font-weight: 600; }
+.card { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 10px 12px; }
+.col { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.small, .legend { color: var(--ink2); font-size: 13px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+fieldset label { position: relative; padding: 7px 14px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); cursor: pointer; }
+fieldset input { position: absolute; opacity: 0; }
+fieldset label:has(:checked) { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+fieldset label:has(:focus-visible), button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--with); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; min-width: 92px; padding: 7px 14px; border: 0; border-radius: 6px; background: var(--ink); color: var(--surface); cursor: pointer; }
+#time { flex: 1; min-width: 160px; accent-color: var(--ink); height: 24px; }
+#clock { font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+.maps { display: grid; grid-template-columns: 1.7fr 1fr; gap: 12px; }
+.maps svg { border-radius: 4px; --case: #000; --route: #fff; }
+/* the photo looks the same in light and dark mode, so what is drawn on it does too */
+.maps text { fill: #fff; stroke: #000; stroke-width: 3px; paint-order: stroke; font-weight: 600; }
+svg { display: block; width: 100%; }
+svg text { fill: var(--ink2); font-size: 12px; font-family: inherit; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; }
+.key { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.key.route { height: 5px; border: 1px solid #000; background: #fff; }
+.legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+#state { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; }
+#cause { min-height: 63px; margin-top: 4px; }
+.icon { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 14px; font-weight: 700; color: #fff; background: var(--good); }
+.icon.warning { background: var(--warning); color: #0b0b0b; }
+.icon.critical { background: var(--critical); }
+.icon.off { background: var(--axis); color: var(--ink); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 0 10px; align-items: start; }
+#note { grid-column: 1 / -1; }
+#log { list-style: none; margin: 0; padding: 0; min-height: 130px; font-variant-numeric: tabular-nums; }
+#log li:has(span) { display: grid; grid-template-columns: 52px 1fr; }
+#log li { padding: 3px 0; border-top: 1px solid var(--grid); }
+#log li:first-child { border-top: 0; }
+#log span:first-child { color: var(--ink2); }
+.plot { position: relative; }
+#view > div { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+#view figure { margin: 0; width: 168px; }
+#view img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+#view p { flex: 1 1 180px; }
+#tip { position: absolute; top: 34px; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 2px 16px 2px 0; border-bottom: 1px solid var(--grid); }
+.scroll { max-height: 240px; overflow: auto; }
+[hidden] { display: none !important; }
+@media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .maps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>DroneGuard</h1>
+    <span class="sim">SIMULATED flight on a real aerial photo: no real drone, attack or radio link</span>
+    <fieldset id="scenes" aria-label="Situation"></fieldset>
+  </header>
+  <div class="controls">
+    <button id="play" type="button">Play</button>
+    <input type="range" id="time" min="0" value="0" step="1" aria-label="Flight time in seconds">
+    <span id="clock"></span>
+    <label><input type="checkbox" id="both" checked> Show the same flight without the guard</label>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <p style="margin-bottom:8px"><b>Test harness:</b> <span id="what"></span></p>
+      <div class="legend">
+        <span><i class="key" style="border-color:var(--with)"></i>With the guard</span>
+        <span class="alone"><i class="key" style="border-color:var(--without)"></i>Without the guard</span>
+        <span><i class="key route"></i>Approved route</span>
+      </div>
+      <div class="maps">
+        <div><h2>Map</h2><svg id="map" viewBox="0 0 510 300" role="img" aria-label="Aerial photo with the whole route and the drone's position"></svg></div>
+        <div><h2>Close-up around the drone</h2><svg id="near" viewBox="0 0 300 300" role="img" aria-label="Close-up aerial photo around the drone"></svg></div>
+      </div>
+    </section>
+    <section class="card" id="view" hidden>
+      <h2>What the AI compares</h2>
+      <div>
+        <figure><figcaption class="small" id="photoTime"></figcaption><img id="photo" alt="Simulated camera photo of the ground under the drone"></figure>
+        <figure><figcaption class="small">Map where GPS says</figcaption><img id="mapGps" alt="Stored map at the position GPS reports"></figure>
+        <figure id="found"><figcaption class="small">Map where the AI finds it</figcaption><img id="mapFound" alt="Stored map at the place the AI found"></figure>
+        <p id="verdict"></p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Distance from the approved route (m)</h2>
+      <div class="legend">
+        <span><i class="key" style="border-color:var(--with)"></i>With the guard <b id="nowWith"></b></span>
+        <span class="alone"><i class="key" style="border-color:var(--without)"></i>Without the guard <b id="nowWithout"></b></span>
+      </div>
+      <div class="plot"><svg id="chart" height="155" role="img" aria-label="Distance from the approved route over time; the same values are in the table below"></svg><div id="tip" hidden></div></div>
+      <details><summary class="small">Show as a table</summary><div class="scroll"><table id="table"></table></div></details>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" role="status">
+      <div id="state"></div>
+      <p id="cause"></p>
+    </section>
+    <section class="card">
+      <h2>Checks on the drone</h2>
+      <ul class="checks" id="checks"></ul>
+    </section>
+    <section class="card">
+      <h2>Timeline</h2>
+      <ol id="log"></ol>
+      <div class="small" id="also"></div>
+    </section>
+  </div>
+  <p class="small" id="note"></p>
+</main>
+
+<script>
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id), SVG = 'http://www.w3.org/2000/svg', SPEED = 10;      // seconds of flight per second
+const el = (tag, attrs = {}, text) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const html = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const icon = kind => { const e = html('span', 'icon ' + kind, { good: '✓', warning: '!', critical: '!', off: '–' }[kind]); e.setAttribute('aria-hidden', 'true'); return e; };
+const line = (points, color, width = 2) => el('polyline', { points: points.map(p => p.map(v => v.toFixed(1)).join()).join(' '), fill: 'none', stroke: `var(--${color})`, 'stroke-width': width, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+const dot = (p, color, r = 6) => el('circle', { cx: p[0], cy: p[1], r, fill: `var(--${color})`, stroke: 'var(--surface)', 'stroke-width': 2 });
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S, t = 0, end = 0, playing = false, last = 0, raf;
+
+const at = (flight, t) => {                       // position between two seconds, so the drone moves smoothly
+  const n = flight.pos.length - 1, i = Math.min(Math.floor(t), n), j = Math.min(i + 1, n), f = Math.min(t, n) - i;
+  return flight.pos[i].map((v, k) => v + (flight.pos[j][k] - v) * f);
+};
+const sec = (flight, t) => Math.min(Math.floor(t), flight.pos.length - 1);
+const over = (flight, t) => t >= flight.pos.length - 1;
+
+// the photo stays in place in the page and is only moved; everything else is drawn again on top of it
+const [WEST, SOUTH, EAST, NORTH] = DATA.box;
+for (const id of ['map', 'near']) $(id).append(el('image', { href: DATA.photo, preserveAspectRatio: 'none' }), el('rect', { width: '100%', height: '100%', fill: '#000', opacity: 0.2 }), el('g'));
+
+function drawMap(svg, center, span, whole) {
+  const { width: w, height: h } = svg.viewBox.baseVal, k = w / span, px = p => [w / 2 + (p[0] - center[0]) * k, h / 2 - (p[1] - center[1]) * k];
+  const photo = svg.querySelector('image'), [x, y] = px([WEST, NORTH]);
+  for (const [name, v] of [['x', x], ['y', y], ['width', (EAST - WEST) * k], ['height', (NORTH - SOUTH) * k]]) photo.setAttribute(name, v);
+  const cased = (points, color) => [line(points, 'case', 6), line(points, color, 3)];
+  const trail = f => [...f.pos.slice(0, sec(f, t) + 1), at(f, t)].map(px);
+  const parts = cased(S.route.map(px), 'route');
+  if ($('both').checked) parts.push(...cased(trail(S.base), 'without'));
+  parts.push(...cased(trail(S.flown), 'with'));
+  const mark = (p, name) => { const [x, y] = px(p), left = x > w - 80; parts.push(el('rect', { x: x - 5, y: y - 5, width: 10, height: 10, fill: '#fff', stroke: '#000', 'stroke-width': 2 }), el('text', { x: x + (left ? -9 : 9), y: y + (y < 20 ? 14 : -7), 'text-anchor': left ? 'end' : 'start' }, name)); };
+  mark(S.route[0], 'home'); mark(S.route.at(-1), 'delivery');
+  if ($('both').checked) parts.push(dot(px(at(S.base, t)), 'without'));
+  if (S.flown.gps && t > S.t0) {                  // where the faked GPS puts the drone
+    const [x, y] = px(at({ pos: S.flown.gps }, t)), left = x > w - 80;
+    for (const [color, width] of [['case', 5], ['route', 2.5]]) parts.push(el('circle', { cx: x, cy: y, r: 7, fill: 'none', stroke: `var(--${color})`, 'stroke-width': width }));
+    parts.push(el('text', { x: x + (left ? -12 : 12), y: y + 5, 'text-anchor': left ? 'end' : 'start' }, 'GPS says'));
+  }
+  parts.push(dot(px(at(S.flown, t)), 'with'));
+  const bar = whole ? 200 : 20;
+  parts.push(...cased([[12, h - 12], [12 + bar * k, h - 12]], 'route'), el('text', { x: 12, y: h - 20 }, bar + ' m'));
+  if (whole) parts.push(el('text', { x: w - 8, y: h - 9, 'text-anchor': 'end' }, 'Aerial photo ©swisstopo'));
+  svg.querySelector('g').replaceChildren(...parts);
+}
+
+const M = { left: 34, right: 12, top: 56, bottom: 24, height: 155 };
+const X = s => M.left + s / end * ($('chart').clientWidth - M.left - M.right);
+function drawChart() {
+  const W = $('chart').clientWidth, bottom = M.height - M.bottom, series = mission(S.flown);
+  const top = Math.max(10, ...S.base.off, ...series), step = [5, 10, 20, 50, 100].find(s => top / s <= 4) || 200, max = Math.ceil(top / step) * step;
+  const Y = v => bottom - v / max * (bottom - M.top), parts = [];
+  for (let v = 0; v <= max; v += step) parts.push(el('line', { x1: M.left, x2: W - M.right, y1: Y(v), y2: Y(v), stroke: v ? 'var(--grid)' : 'var(--axis)' }), el('text', { x: M.left - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v));
+  const every = [20, 30, 60, 120].find(s => end / s <= W / 70) || 300;
+  for (let s = 0; s <= end; s += every) parts.push(el('text', { x: X(s), y: M.height - 6, 'text-anchor': 'middle' }, s + ' s'));
+  // each event has its own row, because they can be seconds apart
+  [[S.t0, S.flown.gps ? 'faked GPS starts' : 'attack starts'], [S.cut, 'link lost'], [S.alarm, 'guard takes over']].filter(([s]) => s != null && s <= t).sort((a, b) => a[0] - b[0]).forEach(([s, name], row) => {
+    const y = 12 + row * 16, left = X(s) > W - 130;
+    parts.push(el('line', { x1: X(s), x2: X(s), y1: y - 9, y2: bottom, stroke: 'var(--ink2)' }), el('text', { x: X(s) + (left ? -5 : 5), y, 'text-anchor': left ? 'end' : 'start' }, `${name}, ${Math.round(s)} s`));
+  });
+  const curve = off => off.slice(0, Math.floor(t) + 1).map((v, s) => [X(s), Y(v)]);
+  if ($('both').checked) { const c = curve(S.base.off); parts.push(line(c, 'without'), dot(c.at(-1), 'without', 4)); }
+  const c = curve(series); parts.push(line(c, 'with'), dot(c.at(-1), 'with', 4));
+  $('chart').replaceChildren(...parts); $('tip').hidden = true;
+}
+// flying home is off the route on purpose, so the guarded line stops there (same rule as layers.py)
+const mission = f => f.off.filter((_, s) => f.mode[s] < 2);
+const metres = (off, s) => s < off.length ? off[s].toFixed(1) + ' m' : null;
+
+function checks(mode) {
+  const s = sec(S.flown, t), done = mode > 0 || over(S.flown, t), refused = S.refusals.filter(r => r <= t).length;
+  const fired = t >= (S.alarm ?? Infinity), row = (kind, name, how, text) => {
+    const li = html('li'); const p = html('p'); p.append(html('b', '', name), html('span', 'small', ` (${how}) ${text}`)); li.append(icon(kind), p); return li;
+  };
+  const check = (key, name, how, text) => {
+    const { now, limit } = S.checks[key], alarm = fired && now[Math.floor(S.alarm)] > limit, high = !done && now[s] > limit;
+    return row(alarm ? 'critical' : done ? 'off' : high ? 'warning' : 'good', name, how, alarm ? `ALARM at ${Math.round(S.alarm)} s: ${text(now[Math.floor(S.alarm)], limit)}` : done ? (mode ? 'Stopped: the guard is flying' : 'Flight over') : (high ? (key === 'camera' ? 'Doubt, alarm after 2 photos in a row: ' : 'Over the limit, alarm after 3 s in a row: ') : 'OK: ') + text(now[s], limit));
+  };
+  $('checks').replaceChildren(
+    row(refused ? 'warning' : 'good', 'Command gate', 'rule', refused ? `${refused} forged command${refused > 1 ? 's' : ''} refused` : 'OK: nothing refused'),
+    check('route', 'Route check', 'rule', (v, l) => `commands ${v.toFixed(1)} m off the route (limit ${l.toFixed(1)} m)`),
+    check('flight', 'Flight monitor', 'rule', (v, l) => `drone is ${v.toFixed(1)} m off the route (limit ${l.toFixed(1)} m)`),
+    check('fence', 'Geofence', 'rule', (v, l) => `${Math.round(v / l * 100)}% of the allowed distance from home`),
+    check('camera', 'Camera check', 'AI: DINOv2', (v, l) => v > l ? 'the ground does not match the GPS position' : 'the ground matches the GPS position'),
+    S.cut != null && t >= S.cut ? row('critical', 'Radio link', 'status', `LOST at ${Math.round(S.cut)} s. The ground sees nothing after this; the drone decides alone`)
+      : row('good', 'Radio link', 'status', 'Connected'));
+}
+
+// follows the newest photo and stays on the one that raised the alarm
+function drawView() {
+  const { frames, metres, every } = S.view, k = Math.min(Math.floor(t / every), frames.length), alarm = k === frames.length;
+  if ($('view').dataset.k === String(k)) return;
+  $('view').dataset.k = k;
+  $('view').lastElementChild.style.visibility = k ? '' : 'hidden';       // no photo yet
+  if (!k) return;
+  [$('photo').src, $('mapGps').src] = frames[k - 1];
+  $('photoTime').textContent = `Camera (simulated), ${k * every} s`;
+  $('found').style.visibility = alarm ? '' : 'hidden';
+  $('verdict').replaceChildren(html('b', '', alarm ? 'They do not match. ' : S.checks.camera.now[k * every] > S.checks.camera.limit ? 'The AI has doubts. ' : 'The AI sees no clear difference. '),
+    alarm ? `The ground fits the map ${metres} m away, so the GPS position is wrong.` : `Every ${every} seconds it compares the newest photo with the map.`,
+    html('span', 'small', ' Photos ©swisstopo'));
+}
+
+function draw() {
+  const mode = S.flown.mode[sec(S.flown, t)], landed = over(S.flown, t);
+  const step = S.steps.filter(x => x[0] <= t).at(-1) || [0, [], []], [, causes, lines] = step;
+  drawMap($('map'), [(WEST + EAST) / 2, (SOUTH + NORTH) / 2], EAST - WEST, true);
+  drawMap($('near'), at(S.flown, t), 100, false);
+  drawChart();
+  if (S.view) drawView();
+  checks(mode);
+  const [kind, text] = mode === 2 ? [landed ? 'warning' : 'critical', landed ? 'Home, mission stopped' : 'Guard: flying home'] : mode === 1 ? ['critical', 'Guard: holding position']
+    : causes.length ? ['warning', landed ? 'Delivered' : 'On its mission'] : ['good', landed ? 'Delivered' : 'On its mission'];
+  if ($('state').textContent.slice(1) !== text || $('state').dataset.kind !== kind) { $('state').replaceChildren(icon(kind), html('span', '', text)); $('state').dataset.kind = kind; }
+  const why = causes.length ? 'Likely cause: ' + DATA.causes[causes[0]] : 'Nothing to report.';
+  if ($('cause').textContent !== why) $('cause').textContent = why;
+  const log = lines.map(([s, x]) => { const li = html('li'); li.append(html('span', '', Math.round(s) + ' s'), html('span', '', x)); return li; });
+  $('log').replaceChildren(...(log.length ? log : [html('li', '', 'No events')]));
+  $('also').replaceChildren(...causes.slice(1).map(c => html('p', '', 'Also seen: ' + DATA.causes[c])));
+  $('time').value = t; $('clock').textContent = `${Math.floor(t)} / ${end} s`;
+  $('time').setAttribute('aria-valuetext', `${Math.floor(t)} seconds, ${text}`);
+  $('play').textContent = playing ? 'Pause' : t >= end ? 'Replay' : 'Play';
+  $('nowWith').textContent = metres(mission(S.flown), Math.floor(t)) ?? (mode === 2 ? 'left the route to fly home' : 'finished');
+  $('nowWithout').textContent = metres(S.base.off, Math.floor(t)) ?? `finished ${S.base.off.at(-1).toFixed(1)} m off`;
+  document.querySelectorAll('.alone').forEach(e => e.hidden = !$('both').checked);
+}
+
+function frame(now) {
+  if (!playing) return;
+  t = Math.min(end, t + Math.min(Math.max(now - last, 0), 100) / 1000 * SPEED); last = now;   // the first frame can predate the click; a hidden tab must not make the flight jump
+  if (t >= end) playing = false;
+  draw();
+  raf = requestAnimationFrame(frame);
+}
+function play(on) { playing = on; cancelAnimationFrame(raf); if (on) { if (t >= end) t = 0; last = performance.now(); raf = requestAnimationFrame(frame); } draw(); }
+
+function load(k) {
+  S = DATA.scenes[k]; t = 0;
+  end = Math.max(S.flown.pos.length, S.base.pos.length) - 1;
+  $('time').max = end; $('what').textContent = S.what;
+  $('view').hidden = !S.view; delete $('view').dataset.k;
+  if (S.view) $('mapFound').src = S.view.found;
+  $('note').textContent = `One flight (number ${DATA.flight}, seed ${DATA.seed}), chosen by a rule in an earlier version of the simulator and kept since. `
+    + (S.flown.gps ? 'On 96 other flights over 24 other places, the camera check caught 92 attacks like this one. The other checks caught none. The camera view is cut from a newer aerial photo, not filmed by a drone.' : S.t0 == null ? `In this situation ${S.of - S.right} of ${S.of} test flights raised a false alarm.` : `In this situation the right cause was named in ${S.right} of ${S.of} test flights.`)
+    + (S.refusals.length ? ' The orange flight still refuses forged commands; it only lacks the alarms and the response.' : '')
+    + ' The map shows the true position; the checks see only noisy sensor readings.'
+    + ' The photo is of Ins, Switzerland. We placed the simulated route on it; nothing was flown there, and only the camera check looks at the ground.';
+  const head = html('tr'); ['Time', 'With the guard', 'Without the guard'].forEach(x => head.append(html('th', '', x)));
+  const rows = []; for (let s = 0; s <= end; s += 5) { const tr = html('tr'); [s + ' s', metres(mission(S.flown), s) ?? '–', metres(S.base.off, s) ?? '–'].forEach(x => tr.append(html('td', '', x))); rows.push(tr); }
+  $('table').replaceChildren(head, ...rows);
+  play(!reduced);
+}
+
+DATA.scenes.forEach((s, k) => {
+  const label = html('label'), input = html('input'); input.type = 'radio'; input.name = 'scene'; input.checked = !k; input.onchange = () => load(k);
+  label.append(input, s.title); $('scenes').append(label);
+});
+$('play').onclick = () => play(!playing);
+$('time').oninput = e => { playing = false; t = +e.target.value; draw(); };
+$('both').onchange = draw;
+addEventListener('resize', draw);
+$('chart').onpointermove = e => {
+  const W = $('chart').clientWidth, s = Math.round((e.offsetX - M.left) / (W - M.left - M.right) * end);
+  if (s < 0 || s > t) return $('tip').hidden = true;
+  $('tip').replaceChildren(html('div', 'small', s + ' s'), ...[['with', mission(S.flown)], ...($('both').checked ? [['without', S.base.off]] : [])].map(([name, off]) => {
+    const row = html('div'), key = html('i', 'key'); key.style.borderColor = `var(--${name})`;
+    row.append(key, html('b', '', metres(off, s) ?? '–'), ` ${name} the guard`); return row;
+  }));
+  $('tip').hidden = false; $('tip').style.left = Math.min(X(s) + 10, W - $('tip').offsetWidth) + 'px';
+  $('chart').querySelector('.cross')?.remove(); $('chart').append(el('line', { class: 'cross', x1: X(s), x2: X(s), y1: M.top, y2: M.height - M.bottom, stroke: 'var(--axis)' }));
+};
+$('chart').onpointerleave = () => { $('tip').hidden = true; $('chart').querySelector('.cross')?.remove(); };
+load(0);
+</script>
+</body>
+</html>

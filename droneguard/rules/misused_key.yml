@@ -1,0 +1,27 @@
+title: Correctly Signed Drone Command That Should Not Be Sent
+id: a391a0d1-21cd-4957-a34a-f57f58001992
+status: experimental
+description: A command has the right signature but leads off the approved route, is not on the allowed list, is badly formed, or was overtaken by a later command. The key may be stolen.
+references:
+    - https://attack.mitre.org/techniques/T1692/001/
+    - https://attack.mitre.org/techniques/T0836/
+date: 2026-12-27
+tags:
+    - attack.t1692.001
+    - attack.t0836
+logsource:
+    product: droneguard
+    service: guard
+detection:
+    selection:
+        - event.provider: route
+        - event.provider: gate
+          message:
+              - 'command refused: not allowed'
+              - 'command refused: malformed'
+              - 'command refused: out of order'
+    condition: selection
+falsepositives:
+    - An operator mistake looks the same
+    - Commands that change places on the way are refused as out of order
+level: high

@@ -1,0 +1,47 @@
+title: Drone Link Lost
+name: drone_link_lost
+id: 19bace54-bcef-4032-a592-82378f143b2a
+status: experimental
+description: Part of the rule below. A lost link alone is common and not a sign of an attack.
+date: 2026-12-27
+logsource:
+    product: droneguard
+    service: guard
+detection:
+    selection:
+        event.provider: link
+    condition: selection
+level: informational
+---
+title: Drone Camera Contradicts GPS
+name: drone_camera_contradicts_gps
+id: 913526a3-df3c-4870-93b1-842113dcd27c
+status: experimental
+description: Part of the rule below. On its own it is the rule in faked_gps.yml.
+date: 2026-12-27
+logsource:
+    product: droneguard
+    service: guard
+detection:
+    selection:
+        event.provider: camera
+    condition: selection
+level: high
+---
+title: Drone Link Lost and Then GPS Position Wrong
+id: e3494d14-2623-43f7-a14f-5bf9f1ad9b58
+status: experimental
+description: The same drone first lost its link and within 10 minutes its GPS position stopped matching the ground. Together this looks like someone taking the drone away.
+date: 2026-12-27
+correlation:
+    type: temporal_ordered
+    rules:
+        - drone_link_lost
+        - drone_camera_contradicts_gps
+    group-by:
+        - device.id
+        - flight
+    timespan: 10m
+falsepositives:
+    - A lost link and a GPS fault by chance on the same flight
+level: critical

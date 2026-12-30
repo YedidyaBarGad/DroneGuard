@@ -34,7 +34,7 @@ A refused old command can be a copy of one that was obeyed (`replayed`), or a ne
 2. **From the radio** it passes on only packets with a valid MAVLink 2 signature that are at most 2 s old, newer than the last one, and a `hold`, a `return_home` or a sign of life. The two orders pass only in exactly one form: with a place or another flight mode added they are refused.
 3. **In the air** it reads the GPS receiver's position. More than 5 m off the route for 3 s: it orders "hold" (PX4's own hold mode: PX4 1.18 answers "not supported" to MAVLink's hold order), puts back every setting that differs from the approved copy, reads them again, and then orders "return home".
 
-The settings come as about 970 separate messages, and some can get lost. If any is missing, the guard asks again. On the ground a drone whose settings cannot be read does not start; in the air the guard sends all approved settings unseen after 15 s.
+The settings come as about 970 separate messages, and some can get lost. If any is missing, the guard asks again. On the ground a drone whose settings cannot be read does not start; in the air, after 15 s, the guard sends the approved value of every setting that differs or that PX4 did not report. It leaves out the counters and one sensor correction, see below.
 
 **Settings that PX4 changes by itself.** After a normal flight up to nine settings were different. A simple comparison would have kept the drone on the ground before its second flight. So there are two groups:
 - Counters (flight number, flight time, a checksum) do not steer the drone and are ignored.
@@ -83,7 +83,7 @@ An attacker can send thousands of commands and must not be able to bury everythi
 Every refusal is in the log, and every accepted `hold` and `return_home`. Accepted route commands are not: they come every second.
 
 What really happened in each flight is in `alarms_answers.jsonl`, so that the log itself does not give the answer away. The six rules use the Sigma format;
-`test_guard.py` checks that each one fires only on its own attack.
+`test_guard.py` checks on these five flights that each one fires only where it should. No old commands are sent again in them; the rule for that fires in the month below.
 
 `python month.py` (about a minute) makes the bigger log: November 2026, five drones, 1,000 normal and 20 attacked flights (`month.jsonl`, `month_answers.jsonl`), and
 counts what the rules find ([month.md](month.md)). The setup, what is made up in it and what was corrected after the first two runs are at the top of [month.py](month.py). All SIMULATED.
@@ -106,6 +106,7 @@ The rules go through the official Sigma converter, and its output is used unchan
 | Old Drone Command Sent Again | 18 | 18 |
 
 The raw files are in [elastic](elastic): the result, all alerts as Elastic wrote them, and the converted rules.
+The alerts file has 63 lines: the 57 alerts, and 6 helper entries that Elastic keeps for the rule that links two events.
 After that run I added one message to the rule for misused keys: a command that a later one overtook (`out of order`). It does not occur in the month, so our own count is still 57.
 The new version of that rule has not run in Elastic yet.
 

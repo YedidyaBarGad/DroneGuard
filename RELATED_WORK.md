@@ -40,13 +40,13 @@ with GPS faking, and says no earlier work had considered that combination (secti
 
 | | Their paper | DroneGuard |
 |---|---|---|
-| Tested on | **A real drone**, 10 short flights | Our simulator, with real aerial photos; the camera check also on 12 recorded real flights |
+| Tested on | **A real drone**, 10 short flights | Our simulator, with real aerial photos; the camera check also on 12 recorded real flights; the command and route checks also with real PX4 software in its own simulator (27 flights with the guard) |
 | Commands | Password check on commands such as return home and land | Signature, freshness and allowed commands, then the approved route |
 | How faked GPS is noticed | A rule: GPS jumps further than the drone can have flown | AI camera check: the ground does not match the map |
 | **Slow GPS faking** | **May be missed; the authors say so themselves** (discussion) | The case we test: 92 of 96 simulated flights caught at 1 m/s |
 | Way home | Replays its recorded movement backwards | Reads no GPS; compares photos with each other and with the map |
 | Distance from home after the attack | 6.2 m on average, 122 m without protection | 17 m in the demo flight; at 1 m/s, 83 of 92 flights within 25 m, 15 of them still in the air |
-| Link cut | Not tested | Shown as an event in the log |
+| Link cut | Not tested | In our simulator only an event in the log. In the PX4 flights (simulated too) the owner's messages really stop, and the guard notices after 10 s |
 | GPS faking | False numbers put into the software, no radio signal | The same, in simulation |
 
 The distances cannot be compared: other flights, other attacks, and theirs were real. They warn that their way home gets less exact on longer flights.

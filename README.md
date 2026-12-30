@@ -53,7 +53,7 @@ I put a version of the guard between the radio and PX4 1.18.0, running in PX4's 
 | Settings changed before take-off, link cut | 0 of 3 | 0 of 3 | **all 3 stayed on the ground** |
 | Settings changed after the guard's check, link cut | not flown | not flown | **all 3 flew home** |
 
-So few flights show that it works, not how often. On a real drone, use PX4's [own signing](https://mavlink.io/en/guide/message_signing.html) too. [All flights](droneguard/px4_flights.md).
+So few flights show that it works, not how often. PX4's [own signing](https://mavlink.io/en/guide/message_signing.html) cannot be switched on together with this guard yet, because the guard does not sign its own orders. [All flights](droneguard/px4_flights.md).
 
 ## Tested on real drone footage
 
@@ -68,7 +68,7 @@ Neither had a false alarm. Many attacks share the same photos, so these are coun
 
 ## Mistakes I fixed
 
-- **My simulator was wrong about wind.** It blew drones about 7 m off their route, while real ones typically stay within 1 m, so the guard stopped 13% of normal flights. I corrected it, [checked it against 32 real flights](droneguard/autopilot.md) and ran every simulator test again. Then a plain 5 m limit caught nearly as much drift as my AI model, without its false alarms, so I took the model out.
+- **My simulator was wrong about wind.** It blew drones about 7 m off their route, while real ones typically stay within 1 m. I corrected it, [checked it against 32 real flights](droneguard/autopilot.md) and ran every simulator test again. Then a plain 5 m limit caught nearly as much drift as my AI model and stopped no normal flight. The model stopped 9-16% of them, because I had set its limit to allow about 10%. So I took the model out.
 - **The guard's "hold" never worked.** My report said "holds position", but PX4 had refused the order: I had checked that it arrived, not what PX4 answered. Two more mistakes are in the [PX4 results](droneguard/px4_flights.md).
 
 I also tried AI for watching the drone's programs, choosing a landing spot and [matching single photos to a map](visloc/results.md). None passed the mark I had set before the test.

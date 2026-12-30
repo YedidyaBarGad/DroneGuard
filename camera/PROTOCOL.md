@@ -49,7 +49,7 @@ result before and after.
 
 ## Settings chosen on the practice places
 Frozen 23 Dec 2026, before any test place was downloaded. Values: `settings.json`, chosen by `python camera/practice.py tune`
-from the same options for both methods (90 combinations, each with 3 waiting times and 3 limits).
+from the same options for both methods (45 combinations for each method, each with 3 waiting times and 3 limits).
 
 | Practice, 8 places | 0.5 m/s | 1 m/s | 2 m/s | False alarms |
 |---|---|---|---|---|
